@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <limits.h>
+
+typedef struct {
+    int used;
+    int min;
+    int max;
+} Bucket;
+
+int maximumGap(int* nums, int numsSize) {
+    if (numsSize < 2)
+        return 0;
+
+    int minVal = INT_MAX, maxVal = INT_MIN;
+
+    // Find minimum and maximum
+    for (int i = 0; i < numsSize; i++) {
+        if (nums[i] < minVal)
+            minVal = nums[i];
+        if (nums[i] > maxVal)
+            maxVal = nums[i];
+    }
+
+    if (minVal == maxVal)
+        return 0;
+
+    // Bucket size and count
+    int bucketSize = (maxVal - minVal) / (numsSize - 1);
+    if (bucketSize == 0)
+        bucketSize = 1;
+
+    int bucketCount = (maxVal - minVal) / bucketSize + 1;
+
+    Bucket *buckets = (Bucket *)malloc(bucketCount * sizeof(Bucket));
+
+    for (int i = 0; i < bucketCount; i++) {
+        buckets[i].used = 0;
+        buckets[i].min = INT_MAX;
+        buckets[i].max = INT_MIN;
+    }
+
+    // Place elements into buckets
+    for (int i = 0; i < numsSize; i++) {
+        int idx = (nums[i] - minVal) / bucketSize;
+
+        if (!buckets[idx].used) {
+            buckets[idx].used = 1;
+            buckets[idx].min = nums[i];
+            buckets[idx].max = nums[i];
+        } else {
+            if (nums[i] < buckets[idx].min)
+                buckets[idx].min = nums[i];
+            if (nums[i] > buckets[idx].max)
+                buckets[idx].max = nums[i];
+        }
+    }
+
+    // Find maximum gap
+    int maxGap = 0;
+    int prevMax = minVal;
+
+    for (int i = 0; i < bucketCount; i++) {
+        if (!buckets[i].used)
+            continue;
+
+        if (buckets[i].min - prevMax > maxGap)
+            maxGap = buckets[i].min - prevMax;
+
+        prevMax = buckets[i].max;
+    }
+
+    free(buckets);
+    return maxGap;
+}
